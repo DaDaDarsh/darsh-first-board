@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<meta name="description" content="Darsh First Board - Class 10 board preparation tracker">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Darsh First Board</title>
+<style>
+:root{--bg:#0b1020;--panel:#151d31;--panel2:#1d2942;--text:#f4f6fb;--muted:#aab5ca;--line:#34415b;--accent:#7c9cff;--good:#35c98a;--bad:#ff7777}
+[data-theme="light"]{--bg:#f4f6fb;--panel:#fff;--panel2:#edf1fa;--text:#172033;--muted:#5d687d;--line:#d5dceb;--accent:#365fda;--good:#16845a;--bad:#c34242}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:14px max(16px,calc((100% - 980px)/2));display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:19px;margin:0}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+button,.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 13px;border-radius:10px;font-weight:600;cursor:pointer}
+button.primary{background:var(--accent);color:white;border-color:transparent}button.danger{color:var(--bad)}
+main{max-width:980px;margin:auto;padding:16px; padding-bottom:80px}
+nav{display:flex;gap:7px;overflow:auto;padding:10px 0 14px}
+nav button{white-space:nowrap;font-size:13px}nav button.active{background:var(--accent);color:white;border-color:transparent}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:12px;min-width:0}
+.metric{font-size:25px;font-weight:750;margin-top:5px}.muted{color:var(--muted)}.small{font-size:12px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}
+input,select,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit}
+textarea{min-height:75px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.progress{height:9px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-top:8px}.progress span{display:block;height:100%;background:var(--good)}
+.item{padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.pill{display:inline-block;padding:3px 8px;border-radius:99px;background:var(--panel2);font-size:11px;color:var(--muted)}
+.hidden{display:none!important}
+canvas{width:100%;height:190px;display:block}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:430px){main{padding:12px}.row{grid-template-columns:1fr}.metric{font-size:22px}}
+</style>
+</head>
+<body>
+<header><h1>📘 Darsh First Board</h1><button id="themeBtn">☀️ / 🌙</button></header>
+<main>
+<nav id="tabs">
+<button class="active" data-tab="home">Dashboard</button><button data-tab="papers">Papers</button><button data-tab="mistakes">Mistakes</button><button data-tab="calendar">Calendar</button><button data-tab="reminders">Revision</button><button data-tab="backup">Backup & Report</button>
+</nav>
+<section id="home" class="tab">
+<div class="grid">
+<div class="card"><div class="muted small">Papers completed</div><div class="metric" id="totalDone">0</div><div class="muted small">Target: 110 papers</div></div>
+<div class="card"><div class="muted small">Remaining</div><div class="metric" id="remaining">110</div><div class="muted small">Based on your target</div></div>
+<div class="card"><div class="muted small">Average percentage</div><div class="metric" id="average">—</div><div class="muted small">From recorded marks</div></div>
+<div class="card"><div class="muted small">Current streak</div><div class="metric" id="streak">0 days</div><div class="muted small">Consecutive days with a paper</div></div>
+</div>
+<div class="card"><h2>Subject-wise progress</h2><div id="subjectProgress"></div></div>
+<div class="card"><h2>Marks trend</h2><canvas id="chart" width="900" height="260"></canvas><p class="muted small">Graph uses the latest recorded paper marks.</p></div>
+<div class="card"><h2>Recent activity</h2><div id="recent"></div></div>
+</section>
+<section id="papers" class="tab hidden">
+<div class="card"><h2>Record a completed paper</h2>
+<form id="paperForm">
+<div class="row"><div><label>Subject</label><select name="subject" required><option>Mathematics</option><option>Science</option><option>Social Science</option><option>English</option><option>Hindi</option></select></div><div><label>Date</label><input name="date" type="date" required></div></div>
+<label>Paper name / source</label><input name="name" placeholder="e.g. Sample Paper 1 / School paper">
+<div class="row"><div><label>Marks obtained</label><input name="marks" type="number" min="0" step="0.5" placeholder="Optional"></div><div><label>Maximum marks</label><input name="max" type="number" min="1" value="80"></div></div>
+<div class="row"><div><label>Writing time (minutes)</label><input name="writing" type="number" min="0" placeholder="180"></div><div><label>Checking time (minutes)</label><input name="checking" type="number" min="0" placeholder="90"></div></div>
+<label>Chapters covered</label><input name="chapters" placeholder="e.g. Triangles, AP">
+<label>What did you learn?</label><textarea name="learned" placeholder="Concepts or methods you understood"></textarea>
+<label>What is still difficult?</label><textarea name="difficult" placeholder="Topics to revise"></textarea>
+<label>Notes</label><textarea name="notes" placeholder="Mistakes, observations, next action"></textarea>
+<div class="actions"><button class="primary" type="submit">Save paper record</button></div>
+</form></div>
+<div class="card"><h2>Paper history</h2><div id="paperList"></div></div>
+</section>
+<section id="mistakes" class="tab hidden">
+<div class="card"><h2>Add a mistake</h2><form id="mistakeForm">
+<label>Subject</label><select name="subject"><option>Mathematics</option><option>Science</option><option>Social Science</option><option>English</option><option>Hindi</option></select>
+<label>Chapter / topic</label><input name="chapter" required placeholder="Chapter or topic">
+<label>Mistake / concept to fix</label><textarea name="detail" required placeholder="Describe briefly what went wrong or what you need to understand"></textarea>
+<div class="row"><div><label>Type</label><select name="type"><option>Concept not clear</option><option>Calculation error</option><option>Forgot formula / fact</option><option>Presentation</option><option>Time management</option><option>Other</option></select></div><div><label>Status</label><select name="status"><option>To revise</option><option>Practising</option><option>Resolved</option></select></div></div>
+<div class="actions"><button class="primary">Save mistake</button></div></form></div>
+<div class="card"><h2>Mistake notebook</h2><div id="mistakeList"></div></div>
+</section>
+<section id="calendar" class="tab hidden"><div class="card"><h2>Activity calendar</h2><label>Choose month</label><input id="monthPick" type="month"><div id="calendarGrid" class="grid"></div><p class="muted small">A marked day means at least one paper was recorded.</p></div></section>
+<section id="reminders" class="tab hidden">
+<div class="card"><h2>Add a revision reminder</h2><form id="reminderForm"><label>Topic</label><input name="topic" required placeholder="e.g. Revise Trigonometry identities"><div class="row"><div><label>Due date</label><input name="date" type="date" required></div><div><label>Subject</label><select name="subject"><option>Mathematics</option><option>Science</option><option>Social Science</option><option>English</option><option>Hindi</option></select></div></div><div class="actions"><button class="primary">Add reminder</button></div></form></div>
+<div class="card"><h2>Revision list</h2><div id="reminderList"></div></div>
+</section>
+<section id="backup" class="tab hidden">
+<div class="card"><h2>Backup your data</h2><p class="muted">Your records are stored in this browser on this device. Export a backup regularly, especially before changing phones or clearing browser data.</p><div class="actions"><button class="primary" id="exportBtn">Export backup (JSON)</button><button id="importBtn">Import backup</button><input id="importFile" type="file" accept=".json,application/json" class="hidden"></div></div>
+<div class="card"><h2>Printable progress report</h2><p class="muted">Create a simple report from your saved records. In the print screen, choose “Save as PDF”.</p><button class="primary" id="reportBtn">Create / Save PDF report</button></div>
+<div class="card"><h2>Important limitations</h2><ul class="muted"><li>This app does not automatically check answer-sheet PDFs. Upload your question paper, answer sheet and marking scheme to ChatGPT for checking, then enter the result here.</li><li>Records are stored locally in this browser, not synced to a cloud account.</li><li>Anyone with access to this browser profile may be able to see the records.</li></ul></div>
+</section>
+<footer>Darsh First Board · Personal study tracker · Backup your data regularly</footer>
+</main>
+<script>
+const KEY='darshFirstBoard_v1';
+const targets={'Mathematics':30,'Science':30,'Social Science':30,'English':10,'Hindi':10};
+let data={papers:[],mistakes:[],reminders:[],theme:'dark'};
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d==='object')data={...data,...d}}catch(e){}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function today(){return new Date().toISOString().slice(0,10)}
+function setTheme(){document.documentElement.dataset.theme=data.theme==='light'?'light':'dark'}
+function showTab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+document.getElementById('themeBtn').onclick=()=>{data.theme=data.theme==='light'?'dark':'light';setTheme();save()};
+function pct(p){return p.max>0&&p.marks!==''&&p.marks!=null?Math.max(0,Math.min(100,Number(p.marks)/Number(p.max)*100)):null}
+function streak(){let dates=[...new Set(data.papers.map(p=>p.date))].sort().reverse();if(!dates.length)return 0;let d=new Date(today()+'T12:00:00');let first=new Date(dates[0]+'T12:00:00');if((d-first)/86400000>1)return 0;let n=0;for(let x of dates){let expected=new Date(d);expected.setDate(d.getDate()-n);if(x===expected.toISOString().slice(0,10))n++;else break}return n}
+function render(){
+ const total=data.papers.length, remaining=Math.max(0,110-total), scores=data.papers.map(p=>pct(p)).filter(x=>x!==null);
+ document.getElementById('totalDone').textContent=total;document.getElementById('remaining').textContent=remaining;document.getElementById('average').textContent=scores.length?(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1)+'%':'—';document.getElementById('streak').textContent=streak()+' days';
+ document.getElementById('subjectProgress').innerHTML=Object.entries(targets).map(([s,t])=>{let n=data.papers.filter(p=>p.subject===s).length;return `<div class="item"><div style="display:flex;justify-content:space-between"><b>${s}</b><span>${n}/${t}</span></div><div class="progress"><span style="width:${Math.min(100,n/t*100)}%"></span></div></div>`}).join('');
+ document.getElementById('recent').innerHTML=data.papers.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(p=>`<div class="item"><b>${esc(p.subject)}</b> · ${esc(p.name||'Paper')}<div class="muted small">${esc(p.date)} · ${pct(p)===null?'Marks not entered':pct(p).toFixed(1)+'%'}</div></div>`).join('')||'<p class="muted">No papers recorded yet.</p>';
+ document.getElementById('paperList').innerHTML=data.papers.slice().sort((a,b)=>b.date.localeCompare(a.date)).map((p,i)=>`<div class="item"><b>${esc(p.subject)}</b> · ${esc(p.name||'Paper')}<div class="muted small">${esc(p.date)} · ${p.marks===''?'Marks not entered':esc(p.marks)+'/'+esc(p.max)}</div><div class="actions"><button class="danger" onclick="deletePaper(${i})">Delete</button></div></div>`).join('')||'<p class="muted">No papers yet.</p>';
+ document.getElementById('mistakeList').innerHTML=data.mistakes.map((m,i)=>`<div class="item"><b>${esc(m.subject)} — ${esc(m.chapter)}</b><div>${esc(m.detail)}</div><div class="muted small">${esc(m.type)} · ${esc(m.status)}</div><div class="actions"><button onclick="cycleMistake(${i})">Next status</button><button class="danger" onclick="deleteMistake(${i})">Delete</button></div></div>`).join('')||'<p class="muted">No mistakes recorded.</p>';
+ document.getElementById('reminderList').innerHTML=data.reminders.slice().sort((a,b)=>a.date.localeCompare(b.date)).map((r,i)=>`<div class="item"><b>${esc(r.topic)}</b><div class="muted small">${esc(r.subject)} · Due ${esc(r.date)}</div><div class="actions"><button class="danger" onclick="deleteReminder(${i})">Delete</button></div></div>`).join('')||'<p class="muted">No reminders yet.</p>';
+ drawChart();renderCalendar();
+}
+function deletePaper(i){data.papers.splice(i,1);save()}function deleteMistake(i){data.mistakes.splice(i,1);save()}function deleteReminder(i){data.reminders.splice(i,1);save()}
+function cycleMistake(i){let a=['To revise','Practising','Resolved'];data.mistakes[i].status=a[(a.indexOf(data.mistakes[i].status)+1)%a.length];save()}
+document.querySelector('#paperForm [name=date]').value=today();
+document.getElementById('paperForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);data.papers.push(Object.fromEntries(f.entries()));e.target.reset();e.target.querySelector('[name=date]').value=today();e.target.querySelector('[name=max]').value=80;save();showTab('papers')};
+document.getElementById('mistakeForm').onsubmit=e=>{e.preventDefault();data.mistakes.push(Object.fromEntries(new FormData(e.target).entries()));e.target.reset();save()};
+document.getElementById('reminderForm').onsubmit=e=>{e.preventDefault();data.reminders.push(Object.fromEntries(new FormData(e.target).entries()));e.target.reset();save()};
+function drawChart(){let c=document.getElementById('chart'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);let a=data.papers.map(p=>pct(p)).filter(v=>v!==null).slice(-12);if(!a.length){ctx.fillStyle=getComputedStyle(document.body).color;ctx.font='22px sans-serif';ctx.fillText('Add marks to see your progress',20,100);return}ctx.strokeStyle='#8aa2ff';ctx.lineWidth=4;ctx.beginPath();a.forEach((v,i)=>{let x=35+i*(c.width-70)/Math.max(1,a.length-1),y=c.height-30-v/100*(c.height-60);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();a.forEach((v,i)=>{let x=35+i*(c.width-70)/Math.max(1,a.length-1),y=c.height-30-v/100*(c.height-60);ctx.fillStyle='#35c98a';ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fill()});}
+function renderCalendar(){let inp=document.getElementById('monthPick');if(!inp.value)inp.value=today().slice(0,7);let [y,m]=inp.value.split('-').map(Number);let days=new Date(y,m,0).getDate();let done=new Set(data.papers.map(p=>p.date));let out='';for(let d=1;d<=days;d++){let date=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;out+=`<div class="card" style="margin:0;padding:9px;text-align:center"><b>${d}</b><div class="small ${done.has(date)?'':'muted'}">${done.has(date)?'✓ Paper':'—'}</div></div>`}document.getElementById('calendarGrid').innerHTML=out}
+document.getElementById('monthPick').onchange=renderCalendar;
+document.getElementById('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='darsh-first-board-backup.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!d||!Array.isArray(d.papers)||!Array.isArray(d.mistakes)||!Array.isArray(d.reminders))throw Error();if(confirm('Import this backup and replace current app data?')){data={...data,...d};save();alert('Backup imported.')}}catch(err){alert('This backup file is not valid.')}e.target.value=''};
+document.getElementById('reportBtn').onclick=()=>{let w=window.open('','_blank');if(!w){alert('Allow pop-ups for this site, then try again.');return}let rows=data.papers.map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(p.subject)}</td><td>${esc(p.name)}</td><td>${esc(p.marks)}/${esc(p.max)}</td></tr>`).join('');w.document.write(`<html><head><title>Darsh First Board Report</title><style>body{font:14px Arial;padding:25px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #888;padding:7px;text-align:left}</style></head><body><h1>Darsh First Board — Progress Report</h1><p>Papers completed: ${data.papers.length}</p><p>Mistakes recorded: ${data.mistakes.length}</p><h2>Paper records</h2><table><tr><th>Date</th><th>Subject</th><th>Paper</th><th>Marks</th></tr>${rows}</table><h2>Revision reminders</h2><ul>${data.reminders.map(r=>`<li>${esc(r.date)} — ${esc(r.subject)}: ${esc(r.topic)}</li>`).join('')}</ul><script>window.print()<\/script></body></html>`);w.document.close()};
+load();setTheme();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
